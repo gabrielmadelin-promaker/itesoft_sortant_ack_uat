@@ -92,10 +92,6 @@ $FileMask = "*.xml"
 
 $WinScpDll = "C:\Program Files (x86)\WinSCP\WinSCPnet.dll"
 
-# $false = déplacement réel
-# $true  = simulation, aucun déplacement
-$Simulation = $false
-
 # Si le fichier cible existe déjà :
 # $false = ne pas l'écraser (source laissée en place, erreur, retenté au prochain passage)
 # $true  = l'écraser
@@ -140,7 +136,6 @@ function Write-Event
 
     $Data["Env"]        = $Environment
     $Data["Flux"]       = $Flux
-    $Data["Simulation"] = $Simulation
     Write-Output ("{0} {1}" -f $Type, ([PSCustomObject]$Data | ConvertTo-Json -Compress))
 }
 
@@ -394,7 +389,7 @@ $script:RemoteCsvExists = $false
 try
 {
     Write-Log "Début du Runbook $Flux $Environment sur la machine $env:COMPUTERNAME."
-    Write-Log "PowerShell $($PSVersionTable.PSVersion) - Mode simulation : $Simulation."
+    Write-Log "PowerShell $($PSVersionTable.PSVersion)."
 
     New-Item -ItemType Directory -Path $WorkDirectory -Force | Out-Null
 
@@ -557,12 +552,6 @@ try
         $InvoicesPath = "$RemoteBase/$System/input/invoices"
         $TargetFolder = "$InvoicesPath/$Folder"
         $TargetPath   = "$TargetFolder/$($Match.Groups["Numero"].Value).xml"
-
-        if ($Simulation)
-        {
-            Write-Log "SIMULATION : $SourcePath -> $TargetPath"
-            continue
-        }
 
         try
         {

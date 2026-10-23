@@ -4,9 +4,9 @@ Le runbook écrit, en plus de ses logs lisibles, une ligne structurée par
 événement dans la sortie du job :
 
 ```
-ITESOFT_MOVE  {"Systeme":"TALENTIA_BSE","Dossier":"F1","NomFichier":"a.xml","Source":"...","Destination":"...","TailleOctets":1234,"Methode":"RENAME","Simulation":false}
-ITESOFT_ERROR {"Systeme":"...","Dossier":"...","NomFichier":"...","Source":"...","Destination":"...","Message":"...","Simulation":false}
-ITESOFT_BILAN {"Machine":"SRV-HW01","Deplacements":12,"Erreurs":0,"Simulation":false}
+ITESOFT_MOVE  {"Systeme":"TALENTIA_BSE","Dossier":"F1","NomFichier":"a.xml","Source":"...","Destination":"...","TailleOctets":1234,"Methode":"RENAME"}
+ITESOFT_ERROR {"Systeme":"...","Dossier":"...","NomFichier":"...","Source":"...","Destination":"...","Message":"..."}
+ITESOFT_BILAN {"Machine":"SRV-HW01","Deplacements":12,"Erreurs":0}
 ```
 
 Il suffit d'envoyer la sortie des jobs vers un espace Log Analytics pour pouvoir
@@ -41,7 +41,6 @@ AzureDiagnostics
 | where ResourceProvider == "MICROSOFT.AUTOMATION" and Category == "JobStreams"
 | where ResultDescription startswith "ITESOFT_MOVE "
 | extend d = parse_json(substring(ResultDescription, strlen("ITESOFT_MOVE ")))
-| where tobool(d.Simulation) == false
 | project
     TimeGenerated,
     Systeme      = tostring(d.Systeme),
@@ -90,7 +89,6 @@ AzureDiagnostics
 | where ResourceProvider == "MICROSOFT.AUTOMATION" and Category == "JobStreams"
 | where ResultDescription startswith "ITESOFT_MOVE "
 | extend d = parse_json(substring(ResultDescription, strlen("ITESOFT_MOVE ")))
-| where tobool(d.Simulation) == false
 | summarize Fichiers = count() by Jour = bin(TimeGenerated, 1d), Systeme = tostring(d.Systeme)
 | order by Jour desc, Systeme asc
 ```
@@ -107,7 +105,6 @@ AzureDiagnostics
     Machine      = tostring(d.Machine),
     Deplacements = toint(d.Deplacements),
     Erreurs      = toint(d.Erreurs),
-    Simulation   = tobool(d.Simulation),
     JobId        = JobId_g
 | order by TimeGenerated desc
 ```

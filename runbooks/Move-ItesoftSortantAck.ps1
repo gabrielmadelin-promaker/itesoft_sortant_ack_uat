@@ -64,10 +64,6 @@ $RemoteCsv    = "$RemoteTarget/itesoft_sortant_ack_copies.csv"
 
 $WinScpDll = "C:\Program Files (x86)\WinSCP\WinSCPnet.dll"
 
-# $false = déplacement réel
-# $true  = simulation, aucun déplacement
-$Simulation = $false
-
 # Si le fichier cible existe déjà dans $RemoteTarget :
 # $false = ne pas l'écraser (source laissée en place, erreur, retenté au prochain passage)
 # $true  = l'écraser
@@ -119,7 +115,6 @@ function Write-Event
 
     $Data["Env"]        = $Environment
     $Data["Flux"]       = $Flux
-    $Data["Simulation"] = $Simulation
     Write-Output ("{0} {1}" -f $Type, ([PSCustomObject]$Data | ConvertTo-Json -Compress))
 }
 
@@ -323,7 +318,7 @@ $script:LastMoveMethod  = $null
 try
 {
     Write-Log "Début du Runbook $Flux $Environment sur la machine $env:COMPUTERNAME."
-    Write-Log "PowerShell $($PSVersionTable.PSVersion) - Mode simulation : $Simulation."
+    Write-Log "PowerShell $($PSVersionTable.PSVersion)."
 
     New-Item -ItemType Directory -Path $WorkDirectory -Force | Out-Null
 
@@ -526,12 +521,6 @@ try
                     $ErrorCount++
                     Write-Log "Fichier cible déjà existant, source laissée en place : $SourcePath -> $TargetPath" "ERREUR"
                     Write-Event "ITESOFT_ERROR" @{ Systeme = $System; Dossier = $FolderName; NomFichier = $FileName; Source = $SourcePath; Destination = $TargetPath; Message = "Fichier cible déjà existant" }
-                    continue
-                }
-
-                if ($Simulation)
-                {
-                    Write-Log "SIMULATION : $SourcePath -> $TargetPath"
                     continue
                 }
 

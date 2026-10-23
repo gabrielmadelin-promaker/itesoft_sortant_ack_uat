@@ -78,7 +78,6 @@ Transcodification `<SYS>` → `<SYSTEME>` (table `$SystemCodes` en tête du scri
 
 | Paramètre                  | Défaut   | Rôle                                                        |
 |----------------------------|----------|-------------------------------------------------------------|
-| `$Simulation`              | `$false` | `$true` : liste ce qui serait déplacé sans rien toucher     |
 | `$FileMask`                | `*.json` | Seuls les fichiers correspondant à ce masque sont déplacés (insensible à la casse) |
 | `$OverwriteExistingTarget` | `$false` | Écraser un fichier du même nom déjà présent dans la cible   |
 | `$WinScpSessionLog`        | `%TEMP%\itesoft_sortant_ack_<env>_winscp.log` | Journal WinSCP détaillé (`$null` pour désactiver) |

@@ -118,7 +118,6 @@ AzureDiagnostics
 | where ResourceProvider == "MICROSOFT.AUTOMATION" and Category == "JobStreams"
 | where ResultDescription startswith "ITESOFT_MOVE "
 | extend d = parse_json(substring(ResultDescription, strlen("ITESOFT_MOVE ")))
-| where tobool(d.Simulation) == false
 | summarize Fichiers = count() by Jour = bin(TimeGenerated, 1d), Flux = tostring(d.Flux), Env = tostring(d.Env)
 | render columnchart
 ```
