@@ -6,8 +6,8 @@ utilisé pour UAT et PROD via le paramètre `Environment` des planifications :
 
 | Script | Runbooks | Flux |
 |---|---|---|
-| [`runbooks/Move-ItesoftSortantAck.ps1`](runbooks/Move-ItesoftSortantAck.ps1) | `itesoft_sortant_ack` | ACK : `<SYSTEME>/output/invoices` → `azure_automation/output` |
-| [`runbooks/Move-ItesoftSortant.ps1`](runbooks/Move-ItesoftSortant.ps1) | `itesoft_sortant` | SORTANT : `azure_automation/input` → `<SYSTEME>/input/invoices` |
+| [`runbooks/Move-ItesoftSortantAck.ps1`](runbooks/Move-ItesoftSortantAck.ps1) | `itesoft_sortant_ack` | ACK : `/root/outbound/<SYSTEME>/output/invoices` → `/root/transferdata/output/azure_automation` |
+| [`runbooks/Move-ItesoftSortant.ps1`](runbooks/Move-ItesoftSortant.ps1) | `itesoft_sortant` | SORTANT : `/root/transferdata/input/azure_automation` → `/root/outbound/<SYSTEME>/input/invoices` |
 
 Prérequis, variables et paramètre `Environment` : communs aux deux scripts
 (voir ci-dessous).
@@ -16,7 +16,7 @@ Prérequis, variables et paramètre `Environment` : communs aux deux scripts
 
 ```
 /root/outbound/<SYSTEME>/output/invoices/<SOUS-DOSSIER>/<FICHIER>.json
-        └──► /root/outbound/azure_automation/output/<FICHIER>.json
+        └──► /root/transferdata/output/azure_automation/<FICHIER>.json
 ```
 
 Chaque déplacement est aussi journalisé dans un CSV sur le SFTP.
@@ -24,7 +24,7 @@ Chaque déplacement est aussi journalisé dans un CSV sur le SFTP.
 ## Flux SORTANT (`Move-ItesoftSortant.ps1`)
 
 ```
-/root/outbound/azure_automation/input/<Numero>-<SYS>-<CompanyCode>-<LegalTaxContext>-<Format>.xml
+/root/transferdata/input/azure_automation/<Numero>-<SYS>-<CompanyCode>-<LegalTaxContext>-<Format>.xml
         └──► /root/outbound/<SYSTEME>/input/invoices/<CompanyCode>_<LegalTaxContext>_<Format>/<Numero>.xml
 ```
 
@@ -51,7 +51,7 @@ Transcodification `<SYS>` → `<SYSTEME>` (table `$SystemCodes` en tête du scri
   sous-dossier, un `config.json` y est déposé (une ligne, UTF-8 sans BOM) :
   `{"companyCode":"<CompanyCode>","legalTaxContext":"<LegalTaxContext>","format":"<Format>"}`
 - Chaque déplacement est ajouté au journal CSV
-  `/root/outbound/azure_automation/input/itesoft_sortant_copies.csv`
+  `/root/transferdata/input/azure_automation/itesoft_sortant_copies.csv`
   (mêmes colonnes que le CSV ACK, nom d'origine dans `NomFichier`).
 - Restent dans `input`, signalés en `[ERREUR]` et retentés au passage suivant :
   nom non conforme, code système inconnu, fichier cible déjà présent.

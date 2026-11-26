@@ -9,7 +9,7 @@
     disposant de WinSCP (WinSCPnet.dll).
 
     Chaque fichier :
-        /root/outbound/azure_automation/input/<Numero>-<SYS>-<CompanyCode>-<LegalTaxContext>-<Format>.xml
+        /root/transferdata/input/azure_automation/<Numero>-<SYS>-<CompanyCode>-<LegalTaxContext>-<Format>.xml
     est déplacé et renommé en :
         /root/outbound/<SYSTEME>/input/invoices/<CompanyCode>_<LegalTaxContext>_<Format>/<Numero>.xml
 
@@ -73,7 +73,7 @@ $SystemCodes = @{
 }
 
 $RemoteBase  = "/root/outbound"
-$RemoteInput = "/root/outbound/azure_automation/input"
+$RemoteInput = "/root/transferdata/input/azure_automation"
 
 # <Numero>-<SYS>-<CompanyCode>-<LegalTaxContext>-<Format>.xml
 # Les 4 derniers champs ne contiennent pas de "-" ; le numéro (.+) prend le reste.

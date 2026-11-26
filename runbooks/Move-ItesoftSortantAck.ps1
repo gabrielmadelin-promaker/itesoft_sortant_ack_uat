@@ -10,7 +10,7 @@
     Pour chaque système :
         /root/outbound/<SYSTEME>/output/invoices/<SOUS-DOSSIER>/<FICHIER>
     est déplacé vers :
-        /root/outbound/azure_automation/output/<FICHIER>
+        /root/transferdata/output/azure_automation/<FICHIER>
 
     Le déplacement se fait par renommage SFTP (instantané, côté serveur).
     En cas de refus du serveur : téléchargement, envoi puis suppression de la
@@ -59,7 +59,7 @@ $Systems = @(
 )
 
 $RemoteBase   = "/root/outbound"
-$RemoteTarget = "/root/outbound/azure_automation/output"
+$RemoteTarget = "/root/transferdata/output/azure_automation"
 $RemoteCsv    = "$RemoteTarget/itesoft_sortant_ack_copies.csv"
 
 $WinScpDll = "C:\Program Files (x86)\WinSCP\WinSCPnet.dll"
